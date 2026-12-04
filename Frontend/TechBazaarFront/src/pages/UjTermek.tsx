@@ -1,15 +1,39 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router';
+import { useProductContext } from '../contexts/ProductContext';
 import '../css/ujTermek.css';
 
 function UjTermek() {
   const [title, setTitle] = useState("");
   const navigate = useNavigate();
+  const { refreshProducts } = useProductContext();
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>){
+  async function handleSubmit(e: FormEvent<HTMLFormElement>){
     e.preventDefault();
-    alert(`A megadott termék : ${title}`)
-    navigate("/admin")
+    const data = Object.fromEntries(new FormData(e.currentTarget));
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...data,
+          price: Number(data.price),
+          seller_id: 1,
+          is_sold: false,
+          is_active: true,
+          img: "https://placehold.co/600x400?text=Nincs+kep",
+        }),
+      });
+
+      if (!response.ok) throw new Error();
+
+      alert("Termék elmentve!");
+      refreshProducts();
+      navigate("/");
+    } catch {
+      alert("Nem sikerült elmenteni a terméket.");
+    }
   }
   return (
     <section className="uj-termek-page">

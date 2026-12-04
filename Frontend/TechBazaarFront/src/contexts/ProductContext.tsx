@@ -5,7 +5,8 @@ import { getProducts } from "../services/ProductService";
 interface ProductContextType{
     productsList:ProductType[],
     load: boolean,
-    error: string|null
+    error: string|null,
+    refreshProducts: () => void
 }
 
 const ProductContext=createContext<ProductContextType|undefined>(undefined);
@@ -14,22 +15,37 @@ export function ProductProvider({children}:{children:ReactNode}){
     const [productsList,setProductsList]=useState<ProductType[]>([]);
     const [load,setLoad]=useState<boolean>(true);
     const [error,setError]=useState<string|null>(null);
+    const [reloadKey,setReloadKey]=useState(0);
 
     useEffect(()=>{
+        let isCurrent = true;
+        setLoad(true);
+
         getProducts().then(data => {
-            setProductsList(data)
-            setError(null)
+            if (isCurrent) {
+                setProductsList(data)
+                setError(null)
+            }
         })
         .catch(()=>{
-            setError("Nem sikerült betölteni az adatokat!");
+            if (isCurrent) {
+                setError("Nem sikerült betölteni az adatokat!");
+            }
         })
         .finally(()=>{
-            setLoad(false)
+            if (isCurrent) {
+                setLoad(false)
+            }
         })
-    },[])
+        return () => {
+            isCurrent = false;
+        }
+    },[reloadKey])
+
+    const refreshProducts = () => setReloadKey(key => key + 1);
 
     return (
-        <ProductContext.Provider value= {{productsList, load, error}}>
+        <ProductContext.Provider value= {{productsList, load, error, refreshProducts}}>
             {children}
         </ProductContext.Provider>    
     )

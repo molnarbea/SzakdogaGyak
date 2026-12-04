@@ -19,10 +19,16 @@ function Products() {
     );
   }
 
+  const orderedProducts = [...productsList].sort(
+    (left, right) =>
+      Number(right.title === "AK-47 Redline") -
+      Number(left.title === "AK-47 Redline")
+  );
+
   return (
     <>
-      {productsList.map((product, i) => {
-        return <Product product={product} key={i} />;
+      {orderedProducts.map((product) => {
+        return <Product product={product} key={product.id} />;
       })}
     </>
   );

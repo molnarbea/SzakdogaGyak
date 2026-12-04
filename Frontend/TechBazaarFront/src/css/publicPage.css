@@ -11,6 +11,8 @@ article{
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
+    width: min(100%, 1600px);
+    margin: 0 auto;
 }
 
 img{
@@ -21,6 +23,10 @@ img{
 }
 
 .kartya{
+    /*width: calc((100% - 120px) / 3);*/
+    max-width: 460px;
+    min-width: 400px;
+    box-sizing: border-box;
     border: 1px solid #D5DED9;
     border-radius: 5px;
     margin: 20px;
@@ -44,9 +50,25 @@ img{
 }
 
 .kartya img{
+    display: block;
+    width: 100%;
+    height: auto;
+    box-sizing: border-box;
     transition: transform 180ms ease;
 }
 
 .kartya img:hover{
     transform: scale(1.05);
+}
+
+@media (max-width: 1023px){
+    .kartya{
+        width: calc((100% - 80px) / 2);
+    }
+}
+
+@media (max-width: 680px){
+    .kartya{
+        width: calc(100% - 40px);
+    }
 }
