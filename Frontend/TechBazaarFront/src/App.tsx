@@ -1,5 +1,4 @@
 import { createHashRouter, RouterProvider } from 'react-router'
-import './App.css'
 import Layout from './pages/Layout'
 import Public from './pages/Public'
 import Admin from './pages/Admin'
